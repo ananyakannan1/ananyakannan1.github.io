@@ -25,6 +25,33 @@ try { S = Object.assign(FRESH(), JSON.parse(localStorage.getItem(KEY) || 'null')
 catch (e) { S = FRESH(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
+/* ============================================================
+   LOOK: every reader gets a random avatar and a Pixel Classroom scene,
+   kept in their save. Scenes are pre-rendered from classroom-screen.
+   ============================================================ */
+const LOOKS = {
+  hair: ['#4a3226', '#1a1526', '#f2c14e', '#b8304a', '#ff6ba3', '#d9d4e6', '#3d5a9e', '#7a4fb0', '#c98a2a'],
+  skin: ['#fff6dc', '#f7d7b5', '#f3c9a8', '#d9a77a', '#c58c5e', '#a86f4c', '#8a5a3c'],
+  outfit: ['#e07a9a', '#2e7f95', '#7a4fb0', '#3f7a5c', '#c98a2a', '#3d5a9e', '#c8283c', '#f2c14e', '#6fd3e8']
+};
+const PLACES = ['farm', 'lake', 'sea', 'forest', 'desert', 'meadow'], DAYTIMES = ['sunrise', 'morning', 'day', 'afternoon', 'dusk', 'night'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function rollLook() {
+  const space = Math.random() < 1 / 37;   // 36 place-and-time scenes plus the Rocketship
+  const hair = pick(LOOKS.hair), outfit = pick(LOOKS.outfit.filter(c => c !== hair));   // hair and outfit never match, or the avatar reads as one blob
+  return { hair, skin: pick(LOOKS.skin), outfit, place: space ? 'space' : pick(PLACES), time: space ? 'night' : pick(DAYTIMES) };
+}
+const sceneUrl = () => `scenes/${S.look.place}-${S.look.time}.png`;
+// the reader's avatar uses its own palette slots, so recolouring it touches no other sprite
+const AVATAR_SRC = { avatar: ART.avatar.slice(), avatarBack: ART.avatarBack.slice() };
+function applyLook() {
+  PAL['1'] = S.look.hair; PAL['2'] = S.look.skin; PAL['3'] = S.look.outfit;
+  for (const k in AVATAR_SRC) ART[k] = AVATAR_SRC[k].map(r => r.replace(/h/g, '1').replace(/c/g, '2').replace(/P/g, '3'));
+}
+const firstVisit = !S.look;
+if (!S.look) { S.look = rollLook(); save(); }
+applyLook();
+
 const listeners = [];
 function changed() { save(); renderHud(); renderMap(); listeners.forEach(f => f()); }
 
@@ -893,6 +920,27 @@ function titleScreen() {
 }
 
 /* ============================================================
+   INTRO: a new reader sees their random character and scene, can reroll,
+   and is reading within seconds
+   ============================================================ */
+function introScreen(done) {
+  const scene = () => `<div class="intro-scene" style="background-image:url(${sceneUrl()})"><div class="intro-me">${art('avatar')}</div></div>`;
+  const card = modal(`<div class="intro">
+    <h3>Choose your character + background!</h3>
+    ${scene()}
+    <div class="btn-row"><button class="btn alt" data-reroll>↻ Reroll</button><button class="btn" data-go>Start reading →</button></div>
+    </div>`, done);
+  card.classList.add('intro-card');
+  card.setAttribute('aria-label', 'Choose your character and background');
+  $('[data-reroll]', card).onclick = () => {
+    S.look = rollLook(); applyLook(); save();
+    $('.intro-scene', card).outerHTML = scene();
+    blip([523, 784], .05); renderMap();
+  };
+  $('[data-go]', card).onclick = () => { blip([523, 659, 784], .07); closeModal(); };
+}
+
+/* ============================================================
    GAME API
    ============================================================ */
 window.GAMES = window.GAMES || {};
@@ -904,7 +952,7 @@ function shell(el, name, sub, trim, restart) {
 }
 window.G = {
   S, save, shell, changed, award, toast, modal, closeModal, confetti, confettiAt, blip, boom, stamp,
-  art, EGGS, eggCount, startFlock, titleFor, STAMPS, stampCount, BADGE_TOTAL, BADGES, flyXp, bump, openDpad,
+  art, EGGS, eggCount, startFlock, titleFor, TITLES, sceneUrl, STAMPS, stampCount, BADGE_TOTAL, BADGES, flyXp, bump, openDpad,
   onChange: f => listeners.push(f),
   done(game, data = {}) {
     const first = !S.games[game];
@@ -931,9 +979,11 @@ function boot() {
   $$('.ico-sign').forEach(e => e.innerHTML = art('sign'));
   $('#hudMap').addEventListener('click', e => { e.stopPropagation(); $('#map').classList.toggle('open'); });
   document.addEventListener('click', e => { if (!e.target.closest('#map, #hudMap')) $('#map').classList.remove('open'); });
-  if (!S.got.title) award('title', 10, 'You read the title! 10% done already.', 'read');
+  const welcome = () => { if (!S.got.title) award('title', 10, 'You read the title! 10% done already.', 'read'); };
   if (S.games.nest && S.games.nest.hatched) startFlock();
-  if (returning) titleScreen();
+  if (returning) { titleScreen(); welcome(); }
+  else if (firstVisit) introScreen(() => { renderMap(); renderHud(); setTimeout(welcome, 300); changed(); });
+  else welcome();
   setTimeout(() => booted = true, 600);
   // games mount once their scripts have loaded
   addEventListener('load', () => $$('[data-game]').forEach(el => {

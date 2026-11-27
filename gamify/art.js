@@ -224,7 +224,8 @@ const ART = {
   waterfall: ['GGGG..GGGG', 'GGG.tt.GGG', 'GG.ttwt.GG', 'GG.twtt.GG', 'G..ttwt..G', 'G..twtt..G', '..tttttt..', '.ttwttwtt.', 'tttttttttt', '..........'],
   books: ['..........', '.r........', '.r.b..g...', '.r.b.vg...', '.rkbkvgk..', '.r.b.vg.o.', '.r.b.vg.o.', '.r.b.vg.o.', 'kkkkkkkkkk', '..........'],
   cake: ['....o.....', '....y.....', '...kkk....', '..kpppk...', '.kpwpwpk..', '.kpppppk..', '.kPPPPPk..', '.kPwPwPk..', 'kkkkkkkkk.', '..........'],
-  news: ['..........', 'kkkkkkkkk.', 'kwwwwwwwk.', 'kwrrrrrwk.', 'kwkkwmmwk.', 'kwkkwmmwk.', 'kwmmmmmwk.', 'kwmmmmmwk.', 'kkkkkkkkk.', '..........']
+  news: ['..........', 'kkkkkkkkk.', 'kwwwwwwwk.', 'kwrrrrrwk.', 'kwkkwmmwk.', 'kwkkwmmwk.', 'kwmmmmmwk.', 'kwmmmmmwk.', 'kkkkkkkkk.', '..........'],
+  key: ['.kkk......', 'kooOk.....', 'ko.Okkkkkk', 'kyooooooOk', '.kkk.k.k.k']
 };
 
 // The notification letter: sealed, then flap up, then the note rising out.

@@ -752,3 +752,23 @@ a.btn { text-decoration: none; display: inline-block; }
 
 /* Part 2: the reader's own line under a hook */
 .hook-you { display: block; margin-top: 6px; font-style: italic; color: var(--text-dim, inherit); }
+
+/* Intro: pick-your-look screen for a first-time reader */
+.modal-card.intro-card { width: min(520px, 100%); text-align: center; padding: 22px; background: linear-gradient(180deg, #1b1442, #2a1f5a); }
+.intro h3 { margin-bottom: 14px; }
+.intro-scene { position: relative; aspect-ratio: 640 / 230; background-size: cover; background-position: center bottom; image-rendering: pixelated; border: 3px solid var(--cab-lo); box-shadow: 0 0 0 2px var(--gold); margin-bottom: 16px; }
+.intro-me { position: absolute; left: 50%; bottom: 7%; width: 14%; transform: translateX(-50%); filter: drop-shadow(0 0 8px rgba(255, 240, 200, .9)); animation: intro-bob 1.2s steps(2) infinite; }
+.intro-me .px { width: 100%; height: auto; display: block; }
+@keyframes intro-bob { 50% { transform: translate(-50%, -6%); } }
+.intro .btn-row { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .intro-me { animation: none; } }
+
+/* The share card: canvas inside an animated foil ring and sheen */
+@property --foil { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.card-holo { position: relative; width: min(100%, 380px); margin: 6px auto 16px; border-radius: 4% / 2.25%; overflow: hidden; box-shadow: 0 0 28px rgba(199, 143, 242, .35); }
+.card-holo canvas { display: block; width: 100%; height: auto; }
+.card-holo::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2.4%; background: conic-gradient(from var(--foil), var(--h1, #ff6ba3), var(--h2, #f2c14e), var(--h3, #8fd4a8), var(--h4, #6fd3e8), var(--h5, #c78ff2), var(--h1, #ff6ba3)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: card-foil 5s linear infinite; pointer-events: none; }
+.card-holo::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.12) 42%, rgba(127,227,255,.14) 50%, rgba(255,107,163,.12) 58%, transparent 70%) 0 0 / 300% 100%; animation: card-sheen 4.5s linear infinite; }
+@keyframes card-foil { to { --foil: 360deg; } }
+@keyframes card-sheen { to { background-position: -250% 0; } }
+@media (prefers-reduced-motion: reduce) { .card-holo::before, .card-holo::after { animation: none; } }
