@@ -183,6 +183,21 @@ function confetti(x, y, n = 26) {
 }
 function confettiAt(el) { const r = el.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2); }
 
+/* A low boom for the GOODHART nuke: a falling sine thump under a burst of noise. */
+function boom() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(28, t + .9);
+    g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 1.1);
+    const n = AC.createBuffer(1, AC.sampleRate * .6, AC.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = AC.createBufferSource(), lp = AC.createBiquadFilter(), ng = AC.createGain();
+    src.buffer = n; lp.type = 'lowpass'; lp.frequency.value = 900; ng.gain.value = .18;
+    src.connect(lp); lp.connect(ng); ng.connect(AC.destination); src.start(t);
+  } catch (e) {}
+}
 /* A short square-wave blip, so rewards have a sound. Muted until the reader's
    first click, which browsers require anyway. */
 let AC = null;
@@ -898,7 +913,7 @@ function shell(el, name, sub, trim, restart) {
   return el.querySelector('.gm-body');
 }
 window.G = {
-  S, save, shell, changed, award, toast, modal, closeModal, confetti, confettiAt, blip, stamp,
+  S, save, shell, changed, award, toast, modal, closeModal, confetti, confettiAt, blip, boom, stamp,
   art, EGGS, eggCount, startFlock, titleFor, STAMPS, BADGE_TOTAL, BADGES, flyXp, bump, openDpad,
   onChange: f => listeners.push(f),
   done(game, data = {}) {
