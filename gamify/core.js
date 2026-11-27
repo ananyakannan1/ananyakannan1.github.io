@@ -310,10 +310,10 @@ function tryHunt(t) {
    Match each key to what it describes. A wrong match shakes; the lock opens when all five are right. */
 const LOCK = [
   ['1', 'attention economy', 'If you’re not paying for the product, you are the product.'],
-  ['2', 'variable reward', 'Loot boxes in games: you never know if the next one has the rare item.'],
-  ['3', 'flow state', 'A climber is so absorbed in the route that they forget they’re scared.'],
-  ['4', 'over-justification effect', 'A page gives you XP for reading, quietly implying that reading isn’t worth it on its own.'],
-  ['5', 'Goodhart’s law', 'Teachers are judged on test scores, so they teach to the test.'],
+  ['2', 'variable reward', 'Loot boxes in games: some have rare items, but most of them are completely useless.'],
+  ['3', 'flow state', 'A climber is so absorbed that they forget about their anxiety for the duration of the route.'],
+  ['4', 'over-justification effect', 'This essay gives you XP for reading, implying that reading the essay is not worth your time intrinsically.'],
+  ['5', 'Goodhart’s law', 'Teachers are evaluated based on test scores, so they spend more time focusing on test taking skills instead of actual content.'],
 ];
 const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function openKeyring() {
@@ -327,9 +327,9 @@ function openKeyring() {
 function openLock() {
   if (S.lockOpen || S.hunt < 5) return openKeyring();
   const card = modal(`<h3>🔒 The lock</h3>
-    <p class="flat">Match each key to what it describes. Pick a key, then its match.</p>
-    <div class="lock-keys">${shuffled(LOCK).map(([n, term]) => `<button class="lock-key" data-k="${n}">🔑 ${term}</button>`).join('')}</div>
-    <div class="lock-slots">${shuffled(LOCK).map(([n, , txt]) => `<button class="lock-slot" data-s="${n}">${txt}</button>`).join('')}</div>
+    <p class="flat">Match each key to an example.</p>
+    <div class="lock-grid">${(() => { const ks = shuffled(LOCK), ss = shuffled(LOCK);
+      return ks.map(([n, term], i) => `<button class="lock-key" data-k="${n}">🔑 ${term}</button><button class="lock-slot" data-s="${ss[i][0]}">${ss[i][2]}</button>`).join(''); })()}</div>
     <div class="btn-row"><button class="btn alt" data-close>Later</button></div>`);
   card.classList.add('lock-card');
   let pick = null, done = 0;
@@ -752,7 +752,7 @@ function signAt(g, x, y) {
   // cream sign with a dark arrow until played, then gold with a pink arrow
   return spriteAt('sign', x, y, 2).replace(/#d9c39a/g, played ? '#ffe08a' : '#e9dcc0').replace(/#c98a2a/g, played ? '#e0508a' : '#5c3a28');
 }
-const chestAt = (c, x, y) => (c.egg === 'dot' && !S.eggs.dot ? `<g class="chest-glow">${R(x - 15, y - 10, 30, 20, '#ffe08a')}${R(x - 11, y - 14, 22, 28, '#ffe08a')}</g>` : '') + spriteAt(S.eggs[c.egg] ? 'chestOpen' : 'chest', x, y, 2);
+const chestAt = (c, x, y) => spriteAt(S.eggs[c.egg] ? 'chestOpen' : 'chest', x, y, 2);
 function nodeMark(n, x, y, on) {
   return R(x - 8, y - 8, 16, 16, on ? '#f2c14e' : '#473c8c') + R(x - 5, y - 5, 10, 10, on ? '#ffe08a' : '#2a2259');
 }

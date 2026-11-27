@@ -503,18 +503,13 @@ a.btn { text-decoration: none; display: inline-block; }
 
 /* grey dot: a stray pixel at the end of the first paragraph */
 .paper .greydot { display: inline-block; width: 22px; height: 22px; vertical-align: -6px; margin-left: 2px; cursor: pointer; position: relative; }
-.paper .greydot i { position: absolute; left: 6px; top: 8px; width: 6px; height: 6px;
+.paper .greydot i { position: absolute; left: 6px; top: 8px; width: 6px; height: 6px; border-radius: 50%;
   background: linear-gradient(110deg, #9894ab 35%, #f1eff7 50%, #9894ab 65%) #9894ab; background-size: 300% 100%;
   animation: dot-pulse 3s ease-in-out infinite, dot-shimmer 2.4s linear infinite; }
 .paper .greydot.found i { width: 5px; height: 5px; background: #a8a4b8; animation: twinkle 2.6s steps(2) infinite; }
 @keyframes dot-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(152, 148, 171, 0); } 50% { transform: scale(1.6); box-shadow: 0 0 6px 2px rgba(152, 148, 171, .55); } }
 @keyframes dot-shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .paper .greydot i { animation: none; box-shadow: 0 0 4px 1px rgba(152, 148, 171, .5); } }
-
-/* the grey dot's chest on the map glows until the dot is found */
-.chest-glow { animation: chest-glow 1.8s ease-in-out infinite; }
-@keyframes chest-glow { 0%, 100% { opacity: .08; } 50% { opacity: .55; } }
-@media (prefers-reduced-motion: reduce) { .chest-glow { animation: none; opacity: .35; } }
 
 /* keyring and lock */
 #hudKeys { cursor: pointer; }
@@ -524,11 +519,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .keyring li.got { border-color: var(--gold); color: var(--gold-hi); }
 .keyring li span { font-family: var(--font-pixel); font-size: 11px; letter-spacing: 2px; color: var(--ink-dim); }
 .lock-card { width: min(560px, 100%); }
-.lock-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
-.lock-key { font: inherit; font-size: 14px; color: var(--ink); padding: 6px 10px; background: var(--cab-top); border: 2px solid var(--cab-hi); box-shadow: 0 3px 0 var(--cab-lo); cursor: pointer; }
+.lock-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 12px; align-items: center; margin: 10px 0 14px; }
+.lock-key { font: inherit; font-size: 14px; text-align: center; overflow-wrap: anywhere; color: var(--ink); padding: 6px 10px; background: var(--cab-top); border: 2px solid var(--cab-hi); box-shadow: 0 3px 0 var(--cab-lo); cursor: pointer; }
 .lock-key.on { border-color: var(--gold); color: var(--gold-hi); transform: translateY(-2px); }
 .lock-key.ok { opacity: .35; cursor: default; box-shadow: none; }
-.lock-slots { display: grid; gap: 8px; }
 .lock-slot { font: inherit; font-size: 14px; line-height: 1.4; text-align: left; color: var(--ink); padding: 9px 12px; background: var(--cab); border: 2px dashed var(--cab-hi); cursor: pointer; }
 .lock-slot:hover:not(:disabled) { border-color: var(--gold); }
 .lock-slot b { display: block; color: var(--l-green, #8fd4a8); font-size: 13px; margin-bottom: 3px; }
@@ -536,6 +530,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .lock-slot.no { animation: lock-shake .35s steps(4); border-color: var(--accent); }
 .lock-slot.nudge { animation: lock-shake .25s steps(3); }
 @keyframes lock-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (max-width: 640px) { .lock-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; } .lock-key { justify-self: start; } .lock-key:not(:first-child) { margin-top: 12px; } }
 
 /* restart button on every game */
 .gm-restart { font-family: var(--font-pixel); font-size: 10px; letter-spacing: 1px; color: var(--ink-dim); padding: 3px 7px; border: 2px solid var(--cab-hi); background: var(--cab); }
