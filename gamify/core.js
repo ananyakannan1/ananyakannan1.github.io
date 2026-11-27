@@ -479,6 +479,8 @@ const BADGES = [
   { tag: 'FOOTNOTE', rarity: 'rare', tease: '1 new footnote', footnote: true, fact: '<a href="https://x.com/ananyaspilled/status/2111994517310291991" target="_blank" rel="noopener">Another project</a> I did for my kids!' }
 ];
 const BADGE_TOTAL = BADGES.length;
+// Each notification's prize is rolled once per reader, so Part 2 can show the exact total on offer.
+if (!Array.isArray(S.noteAmt) || S.noteAmt.length !== BADGE_TOTAL) { S.noteAmt = BADGES.map(() => [2, 3, 5, 5, 8, 12, 15][Math.floor(Math.random() * 7)]); save(); }
 
 // Opening a notification pays a random amount of XP, once. Variable reward.
 function openFact(b, id) {
@@ -486,7 +488,7 @@ function openFact(b, id) {
   const firstEver = !Object.keys(S.badges).length;
   if (!S.badges[id]) {
     S.badges[id] = 1;
-    const amt = [2, 3, 5, 5, 8, 12, 15][Math.floor(Math.random() * 7)];
+    const amt = S.noteAmt[id];
     prize = `<div class="nb-prize">+${amt} XP</div>`;
     blip(amt >= 12 ? [523, 659, 784, 1047, 1319] : [784, 1175], .06);
     setTimeout(() => award('note:' + id, amt, null, 'play', $('.nb-prize')), 350);
@@ -614,10 +616,6 @@ function trackReading() {
     if (!e.isIntersecting) return;
     const el = e.target;
     io.unobserve(el);
-    if (el.hasAttribute('data-overjust')) {
-      award('overjust', 25, 'for reading this paragraph!', 'read');
-      return;
-    }
     const ch = el.closest('.ch');
     el.classList.add('lit', 'just');
     if (award('read:' + ch.dataset.ch, 20, null, 'read', $('svg', el))) blip([659, 988], .06);
@@ -628,7 +626,6 @@ function trackReading() {
     ch.prepend(cp);
     if (S.got['read:' + ch.dataset.ch]) cp.classList.add('lit'); else io.observe(cp);
   });
-  io.observe($('[data-overjust]'));
 }
 function checkpointEl() {
   const pole = R(3, 2, 2, 18, '#6a5d4d') + R(2, 0, 4, 2, '#f2c14e') + R(0, 20, 8, 2, '#2a1d3a');
@@ -647,8 +644,7 @@ function questComplete() {
   blip([523, 659, 784, 1047, 1319], .09);
   confetti(innerWidth / 2, innerHeight / 3, 80);
   modal(`<h3>★ Quest complete ★</h3>
-    <p>You reached the end. You’re a <b>${titleFor()}</b> with <b>${S.xp} XP</b>, ${stampCount()}/${STAMPS.length} eggs.</p>
-    <p>Now for the reveal: every trick this essay used on you, and which ones worked.</p>
+    <p>Now take a look at how the essay hacked you!</p>
     <div class="btn-row"><button class="btn" data-close>Show me</button></div>`);
 }
 let saveT = null;

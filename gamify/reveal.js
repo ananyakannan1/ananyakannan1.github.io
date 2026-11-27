@@ -32,13 +32,13 @@
   function counts(os) {
     return { total: CORE.length + os.length, found: G.eggCount(), fell: CORE.length + os.filter(o => o.hit).length };
   }
-  // The most XP the essay can pay, counted from the page (notifications at their top prize).
+  // The most XP the essay can pay, counted from the page and this reader's notification prizes.
   function maxXp() {
     const flags = document.querySelectorAll('.ch:not(#reveal):not([data-ch="0"])').length;
     const terms = new Set([...document.querySelectorAll('#essay .term[data-term]')].map(t => t.dataset.term)).size;
     const games = document.querySelectorAll('[data-game]').length;
-    const read = 10 + 20 * flags + 25 + 50;
-    const play = 3 * terms + 5 * document.querySelectorAll('.fnref').length + 15 * G.BADGE_TOTAL + 40 * games + 50 * 4 + 75;
+    const read = 10 + 20 * flags + 50;
+    const play = 3 * terms + 5 * document.querySelectorAll('.fnref').length + (S.noteAmt || []).reduce((a, b) => a + b, 0) + 40 * games + 50 * 4 + 75;
     return read + play;
   }
 
@@ -56,7 +56,7 @@
       </div>
 
       <h2>XP Breakdown: Where your earnings came from</h2>
-      <p>You earned <b style="color:var(--l-gold)">${S.xp} XP</b>. You could have gotten <b>${maxXp()}</b> total! <b style="color:var(--l-gold)">${S.xpRead} XP</b> came from reading the essay, while <b style="color:var(--l-red)">${S.xp - S.xpRead} XP</b> came from interacting with the mini games in the essay. Like most games do, this essay rewards you more for farming XP than actually understanding the essay.</p>
+      <p>You earned <b style="color:var(--l-gold)">${S.xp} XP</b>. You could have gotten <b>${maxXp()}</b> total! <b style="color:var(--l-gold)">${S.xpRead} XP</b> came from reading the essay, while <b style="color:var(--l-red)">${S.xp - S.xpRead} XP</b> came from the games, notifications and secrets. Like most games do, this essay rewards you more for farming XP than actually understanding the essay.</p>
 
       <h2>Your card</h2>
       <canvas id="endCard" width="600" height="800" style="width:min(100%,360px);display:block;margin:6px auto 14px"></canvas>
