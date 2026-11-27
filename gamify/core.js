@@ -119,6 +119,7 @@ function renderHud() {
   $('#hudKeys').hidden = !S.huntOn;
   $('#hudKeyN').textContent = S.hunt;
   $('#essay').classList.toggle('hunting', !!S.huntOn);
+  const gd = $('.greydot'); if (gd) gd.classList.toggle('found', !!S.eggs.dot);
   const mp = $('#mapPct'); if (mp) mp.textContent = Math.round(S.progress);
 }
 function bump(sel) { const e = $(sel); if (!e) return; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
@@ -281,7 +282,7 @@ function openSecretRoom() {
   }
   modal(`<h3>✦ Secret room ✦</h3>
     <p>You found the grey dot! In 1980 Warren Robinett hid his name in a room like this because Atari wouldn’t credit him. This one is here for the same reason: somebody made this, and hid a door for you to find.</p>
-    <p class="useful"><b>A key hunt has started.</b> Five words in the essay now have a 🔑 next to them, above and below this point. Click all five. Your count is at the top of the screen.</p>
+    <p class="useful"><b>A key hunt has started.</b> Five words in the essay now have a 🔑 next to them, above and below this point. Find all five, then open the lock. Your count is at the top of the screen.</p>
     <div class="btn-row"><button class="btn" data-close>Start hunting</button></div>`);
 }
 function armHunt() {
@@ -301,8 +302,65 @@ function tryHunt(t) {
   bump('#hudKeys');
   armHunt(); changed();
   if (S.hunt < 5) toast(`🔑 <b>Key ${S.hunt} of 5</b> ${5 - S.hunt} to go`, 'xp');
-  else award('hunt:all', 50, 'All five keys found!', 'play', t);
+  else { toast('🔑 <b>All five keys found!</b> Now open the lock.', 'xp', 4000, openLock); setTimeout(() => { if ($('#modal').hidden) openLock(); }, 1400); }
   return true;
+}
+
+/* THE LOCK: collecting keys only needs skimming; opening the lock needs understanding.
+   Match each key to what it describes. A wrong match shakes; the lock opens when all five are right. */
+const LOCK = [
+  ['1', 'attention economy', 'If you’re not paying for the product, you are the product.'],
+  ['2', 'variable reward', 'Loot boxes in games: you never know if the next one has the rare item.'],
+  ['3', 'flow state', 'A climber is so absorbed in the route that they forget they’re scared.'],
+  ['4', 'over-justification effect', 'A page gives you XP for reading, quietly implying that reading isn’t worth it on its own.'],
+  ['5', 'Goodhart’s law', 'Teachers are judged on test scores, so they teach to the test.'],
+];
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function openKeyring() {
+  const k = S.keys || {}, all = S.hunt >= 5;
+  modal(`<h3>🔑 Keyring</h3>
+    <ul class="keyring">${LOCK.map(([n, term]) => `<li class="${k[n] ? 'got' : ''}">${k[n] ? '🔑 ' + term : '<span>? ? ?</span>'}</li>`).join('')}</ul>
+    <p class="flat">${S.lockOpen ? '🔓 You opened the lock.' : all ? 'All five keys found.' : `${5 - S.hunt} still hidden in the essay.`}</p>
+    <div class="btn-row">${all && !S.lockOpen ? '<button class="btn" data-lock>Open the lock</button>' : ''}<button class="btn alt" data-close>Keep reading</button></div>`);
+  const b = $('[data-lock]'); if (b) b.addEventListener('click', openLock);
+}
+function openLock() {
+  if (S.lockOpen || S.hunt < 5) return openKeyring();
+  const card = modal(`<h3>🔒 The lock</h3>
+    <p class="flat">Match each key to what it describes. Pick a key, then its match.</p>
+    <div class="lock-keys">${shuffled(LOCK).map(([n, term]) => `<button class="lock-key" data-k="${n}">🔑 ${term}</button>`).join('')}</div>
+    <div class="lock-slots">${shuffled(LOCK).map(([n, , txt]) => `<button class="lock-slot" data-s="${n}">${txt}</button>`).join('')}</div>
+    <div class="btn-row"><button class="btn alt" data-close>Later</button></div>`);
+  card.classList.add('lock-card');
+  let pick = null, done = 0;
+  const keyBtns = $$('.lock-key', card), slots = $$('.lock-slot', card);
+  const choose = el => { pick = el; keyBtns.forEach(b => b.classList.toggle('on', b === el)); };
+  keyBtns.forEach(b => b.addEventListener('click', () => { if (!b.disabled) choose(pick === b ? null : b); }));
+  slots.forEach(s => s.addEventListener('click', () => {
+    if (s.disabled) return;
+    if (!pick) { s.classList.remove('nudge'); void s.offsetWidth; s.classList.add('nudge'); return; }
+    if (pick.dataset.k === s.dataset.s) {
+      blip([523, 784]);
+      s.disabled = pick.disabled = true;
+      s.classList.remove('no', 'nudge'); s.classList.add('ok'); pick.classList.add('ok');
+      s.insertAdjacentHTML('afterbegin', `<b>${pick.textContent}</b>`);
+      choose(null);
+      if (++done === 5) unlock(card);
+    } else {
+      blip([220, 196], .08);
+      s.classList.remove('no'); void s.offsetWidth; s.classList.add('no');
+      choose(null);
+    }
+  }));
+}
+function unlock(card) {
+  S.lockOpen = 1;
+  blip([392, 523, 659, 784, 1047], .09);
+  confettiAt($('h3', card));
+  award('lock', 50, 'The lock is open!', 'play', $('h3', card));
+  $('h3', card).textContent = '🔓 Unlocked';
+  $('.flat', card).textContent = 'All five matched.';
+  $('.btn-row', card).innerHTML = '<button class="btn" data-close>Keep reading</button>';
 }
 
 /* ============================================================
@@ -694,7 +752,7 @@ function signAt(g, x, y) {
   // cream sign with a dark arrow until played, then gold with a pink arrow
   return spriteAt('sign', x, y, 2).replace(/#d9c39a/g, played ? '#ffe08a' : '#e9dcc0').replace(/#c98a2a/g, played ? '#e0508a' : '#5c3a28');
 }
-const chestAt = (c, x, y) => spriteAt(S.eggs[c.egg] ? 'chestOpen' : 'chest', x, y, 2);
+const chestAt = (c, x, y) => (c.egg === 'dot' && !S.eggs.dot ? `<g class="chest-glow">${R(x - 15, y - 10, 30, 20, '#ffe08a')}${R(x - 11, y - 14, 22, 28, '#ffe08a')}</g>` : '') + spriteAt(S.eggs[c.egg] ? 'chestOpen' : 'chest', x, y, 2);
 function nodeMark(n, x, y, on) {
   return R(x - 8, y - 8, 16, 16, on ? '#f2c14e' : '#473c8c') + R(x - 5, y - 5, 10, 10, on ? '#ffe08a' : '#2a2259');
 }
@@ -860,6 +918,7 @@ function boot() {
   checkComeback();
   $('#hudStamps').addEventListener('click', openStamps);
   $('#hudEggs').addEventListener('click', openEggs);
+  $('#hudKeys').addEventListener('click', openKeyring);
   $$('.ico-star').forEach(e => e.innerHTML = art('star'));
   $$('.ico-stamp').forEach(e => e.innerHTML = art('chestOpen'));
   $$('.ico-egg').forEach(e => e.innerHTML = art('realEgg'));
