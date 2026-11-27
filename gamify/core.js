@@ -215,6 +215,7 @@ function confettiAt(el) { const r = el.getBoundingClientRect(); confetti(r.left 
 /* A low boom for the GOODHART nuke: a falling sine thump under a burst of noise. */
 function boom() {
   try {
+    if (S.muted) return;
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(28, t + .9);
@@ -232,6 +233,7 @@ function boom() {
 let AC = null;
 function blip(freqs = [660, 990], len = .07) {
   try {
+    if (S.muted) return;
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     freqs.forEach((f, i) => {
       const o = AC.createOscillator(), g = AC.createGain();
@@ -257,6 +259,39 @@ function drawSky() {
     s += R(x, y, big ? 2 : 1, big ? 2 : 1, '#fbeaf1', ` opacity="${(.35 + rnd() * .6).toFixed(2)}"${rnd() > .7 ? ' class="twinkle"' : ''}`);
   }
   $('#sky').innerHTML = `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">${s}</svg>`;
+}
+
+/* The page background is the reader's scene: anchored to the bottom of the
+   window, with the sky above filled in the scene's own top colour. Stars only
+   come out at dusk and night. The paper column stays opaque, so text never
+   sits on the picture. */
+function applySky() {
+  const sky = $('#sky'), url = sceneUrl();
+  sky.style.setProperty('--scene', `url(${url})`);
+  sky.classList.toggle('starry', ['dusk', 'night'].includes(S.look.time));
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = img.width; c.height = 1;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      const [r, g, b] = x.getImageData(Math.floor(img.width / 2), 0, 1, 1).data;
+      sky.style.backgroundColor = `rgb(${r},${g},${b})`;
+    } catch (e) {}
+  };
+  img.src = url;
+}
+
+/* Mute: one switch for every sound effect, remembered in the save */
+const SPEAKER = (on) => `<svg viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true">${R(0, 3, 2, 4, 'currentColor')}${R(2, 2, 1, 6, 'currentColor')}${R(3, 1, 1, 8, 'currentColor')}${R(4, 0, 1, 10, 'currentColor')}${on
+  ? R(6, 3, 1, 4, 'currentColor') + R(8, 2, 1, 1, 'currentColor') + R(9, 3, 1, 4, 'currentColor') + R(8, 7, 1, 1, 'currentColor')
+  : R(6, 3, 1, 1, 'currentColor') + R(7, 4, 1, 1, 'currentColor') + R(8, 5, 1, 1, 'currentColor') + R(9, 6, 1, 1, 'currentColor') + R(9, 3, 1, 1, 'currentColor') + R(8, 4, 1, 1, 'currentColor') + R(7, 6, 1, 1, 'currentColor') + R(6, 6, 1, 1, 'currentColor')}</svg>`;
+function renderMute() {
+  const b = $('#hudMute'); if (!b) return;
+  b.innerHTML = SPEAKER(!S.muted);
+  b.setAttribute('aria-pressed', S.muted ? 'true' : 'false');
+  b.setAttribute('aria-label', S.muted ? 'Turn sound effects on' : 'Mute sound effects');
+  b.title = S.muted ? 'Sound off' : 'Sound on';
+  b.classList.toggle('off', !!S.muted);
 }
 
 // columns of a hillside, sampled per pixel column so the outline steps
@@ -935,7 +970,7 @@ function introScreen(done) {
   $('[data-reroll]', card).onclick = () => {
     S.look = rollLook(); applyLook(); save();
     $('.intro-scene', card).outerHTML = scene();
-    blip([523, 784], .05); renderMap();
+    blip([523, 784], .05); renderMap(); applySky();
   };
   $('[data-go]', card).onclick = () => { blip([523, 659, 784], .07); closeModal(); };
 }
@@ -966,7 +1001,8 @@ let booted = false;
 function boot() {
   const returning = hasSave();
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  drawSky(); drawIllos(); renderHud(); renderMap();
+  drawSky(); applySky(); drawIllos(); renderHud(); renderMap(); renderMute();
+  $('#hudMute').addEventListener('click', () => { S.muted = !S.muted; save(); renderMute(); blip([660, 990], .05); });
   wireTerms(); wireFootnotes(); wireBadges(); trackReading(); armHunt();
   trackVisit();
   $('#hudStamps').addEventListener('click', openStamps);
