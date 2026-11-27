@@ -749,3 +749,6 @@ a.btn { text-decoration: none; display: inline-block; }
 .nest-timer.low i { background: var(--red); animation: blink .5s steps(2) infinite; }
 .nest-live .nest-hud { top: 10px; font-size: 13px; }
 .nest-live .nest-time { font-size: 15px; }
+
+/* Part 2: the reader's own line under a hook */
+.hook-you { display: block; margin-top: 6px; font-style: italic; color: var(--text-dim, inherit); }

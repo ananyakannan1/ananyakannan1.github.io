@@ -18,7 +18,7 @@ const FRESH = () => ({
   fomoClaimed: 0, fomoSeen: false,
   terms: {}, hunt: 0, huntOn: false,
   eggs: {}, stamps: {}, games: {}, scrollY: 0,
-  foil: null, visits: [], comeback: false
+  foil: null, visits: []
 });
 let S;
 try { S = Object.assign(FRESH(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); }
@@ -85,8 +85,10 @@ function flyXp(amt, from) {
 const STAMPS = [
   ['nest', 'Nest', 'realEgg'], ['teacher', 'Teacher', 'student'], ['hijack', 'Hijack', 'heart'],
   ['spellbook', 'Spells', 'wizard'], ['dot', 'Secret Room', 'chestOpen'], ['konami', 'Cheat Code', 'star'],
-  ['goodhart', 'Exploiter', 'slime'], ['comeback', 'Came Back', 'bell']
+  ['goodhart', 'Exploiter', 'slime']
 ];
+// Count only current stamps, so old saves holding a retired one don't read 8/7.
+const stampCount = () => STAMPS.filter(x => S.stamps[x[0]]).length;
 // One reader in twenty gets a foil stamp. Decided once, on the first visit.
 if (S.foil === null || !STAMPS.some(x => x[0] === S.foil) && S.foil !== '') { S.foil = Math.random() < 0.05 ? STAMPS[Math.floor(Math.random() * STAMPS.length)][0] : ''; save(); }
 function stamp(id) {
@@ -98,7 +100,7 @@ function stamp(id) {
   changed();
 }
 function openStamps() {
-  const n = Object.keys(S.stamps).length;
+  const n = stampCount();
   modal(`<h3>Egg card</h3>
     <p class="flat">${n} of ${STAMPS.length} collected.</p>
     <div class="stampcard">${STAMPS.map(([id, name, a]) =>
@@ -113,7 +115,7 @@ function renderHud() {
   $('#hudTitle').textContent = titleFor();
   $('#hudXp').textContent = S.xp;
   $('#hudBar').style.width = S.progress + '%';
-  $('#hudStampN').textContent = Object.keys(S.stamps).length;
+  $('#hudStampN').textContent = stampCount();
   $('#hudStampOf').textContent = STAMPS.length;
   $('#hudEggN').textContent = eggCount();
   $('#hudKeys').hidden = !S.huntOn;
@@ -645,7 +647,7 @@ function questComplete() {
   blip([523, 659, 784, 1047, 1319], .09);
   confetti(innerWidth / 2, innerHeight / 3, 80);
   modal(`<h3>★ Quest complete ★</h3>
-    <p>You reached the end. You’re a <b>${titleFor()}</b> with <b>${S.xp} XP</b>, ${Object.keys(S.stamps).length}/${STAMPS.length} eggs.</p>
+    <p>You reached the end. You’re a <b>${titleFor()}</b> with <b>${S.xp} XP</b>, ${stampCount()}/${STAMPS.length} eggs.</p>
     <p>Now for the reveal: every trick this essay used on you, and which ones worked.</p>
     <div class="btn-row"><button class="btn" data-close>Show me</button></div>`);
 }
@@ -830,19 +832,11 @@ document.addEventListener('click', e => {
 });
 
 /* ============================================================
-   COMEBACK: return on a later day and the essay notices
+   VISITS: remember which days the reader came (Part 2's save-file hook uses it)
    ============================================================ */
-function checkComeback() {
+function trackVisit() {
   const d = today();
-  const before = S.visits.length && S.visits[S.visits.length - 1] !== d;
   if (!S.visits.includes(d)) S.visits.push(d);
-  if (before && !S.comeback) {
-    S.comeback = true;
-    setTimeout(() => {
-      toast('<b>You came back.</b> We noticed. Here’s an egg for your streak.', 'xp', 5000);
-      award('comeback', 30, null); stamp('comeback');
-    }, 1500);
-  }
   save();
 }
 
@@ -880,7 +874,7 @@ function titleScreen() {
     <div class="save-sub">gamification is the future of education</div>
     <button class="save-slot" data-cont>
       <span class="save-lbl">▶ CONTINUE</span>
-      <span class="save-meta"><b>${titleFor()}</b> · ${S.xp} XP<br>${Object.keys(S.stamps).length}/${STAMPS.length} eggs${S.games.nest && S.games.nest.hatched ? ' · 🐣' : ''}</span>
+      <span class="save-meta"><b>${titleFor()}</b> · ${S.xp} XP<br>${stampCount()}/${STAMPS.length} eggs${S.games.nest && S.games.nest.hatched ? ' · 🐣' : ''}</span>
     </button>
     <button class="save-slot new" data-new><span class="save-lbl">✦ NEW GAME</span><span class="save-meta">start over from the title</span></button>
     </div>`);
@@ -914,7 +908,7 @@ function shell(el, name, sub, trim, restart) {
 }
 window.G = {
   S, save, shell, changed, award, toast, modal, closeModal, confetti, confettiAt, blip, boom, stamp,
-  art, EGGS, eggCount, startFlock, titleFor, STAMPS, BADGE_TOTAL, BADGES, flyXp, bump, openDpad,
+  art, EGGS, eggCount, startFlock, titleFor, STAMPS, stampCount, BADGE_TOTAL, BADGES, flyXp, bump, openDpad,
   onChange: f => listeners.push(f),
   done(game, data = {}) {
     const first = !S.games[game];
@@ -930,7 +924,7 @@ function boot() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   drawSky(); drawIllos(); renderHud(); renderMap();
   wireTerms(); wireFootnotes(); wireBadges(); trackReading(); armHunt();
-  checkComeback();
+  trackVisit();
   $('#hudStamps').addEventListener('click', openStamps);
   $('#hudEggs').addEventListener('click', openEggs);
   $('#hudKeys').addEventListener('click', openKeyring);
