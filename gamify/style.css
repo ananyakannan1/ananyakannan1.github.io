@@ -268,12 +268,6 @@ figcaption { font-size: 13px; color: var(--ink-dim); padding: 6px 10px; backgrou
 }
 
 /* ── Reveal ── */
-.hooks { display: grid; gap: 8px; margin: 14px 0 24px; }
-.hook { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: start; padding: 10px 12px; background: var(--cab-row); border: 2px solid var(--cab-lo); font-size: 14px; line-height: 1.55; }
-.hook .hook-name { color: var(--ink); font-family: var(--font-pixel); font-size: 12px; letter-spacing: .5px; }
-.hook b { color: var(--gold); font-weight: 400; }
-.hook-st { font-family: var(--font-pixel); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; text-align: center; padding: 5px 4px; border: 2px solid; line-height: 1.3; }
-@media (max-width: 520px) { .hook { grid-template-columns: 1fr; gap: 6px; } .hook-st { justify-self: start; } }
 .namebox { width: 100%; padding: 10px 12px; font-size: 16px; background: var(--cab-well); border: 2px solid var(--cab-hi); box-shadow: inset 0 2px 0 #000; outline: none; }
 .namebox:focus { border-color: var(--gold); }
 a.btn { text-decoration: none; display: inline-block; }
@@ -498,11 +492,6 @@ a.btn { text-decoration: none; display: inline-block; }
 #konamiTrail .todo { color: var(--edge); }
 
 /* reveal, on paper */
-.paper .hooks { gap: 14px; }
-.hgroup h4 { font-family: var(--font-ui); font-size: 14px; letter-spacing: .5px; text-transform: uppercase; margin: 0 0 6px; }
-.paper .hook { grid-template-columns: 1fr; gap: 2px; background: #faf8fc; border: 2px solid var(--rule); color: var(--text-soft); font-family: var(--font-ui); font-size: 14.5px; }
-.paper .hook .hook-name { color: var(--text); font-family: var(--font-ui); font-weight: 700; font-size: 15px; letter-spacing: 0; }
-.paper .hook b { color: var(--text); font-weight: 700; }
 .paper .namebox { color: var(--text); background: #fff; border-color: #c9c2d6; box-shadow: none; font-family: var(--font-ui); }
 .paper .namebox:focus { border-color: var(--accent); }
 .name-row { display: flex; gap: 8px; margin-top: 6px; }
@@ -519,10 +508,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .sb-steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; background: var(--trim); color: #0f2a30; font-family: var(--font-pixel); font-size: 11px; display: flex; align-items: center; justify-content: center; }
 .sb-part { font-family: var(--font-pixel); font-size: 10px; letter-spacing: 1px; color: var(--ink-dim); margin-bottom: 4px; }
 @media (max-width: 520px) { .sb-rules { grid-template-columns: 1fr 1fr; } }
-.paper .hook .hook-name { display: block; margin-bottom: 2px; }
-.paper .hgroup .hook { margin-bottom: 6px; }
 .paper.hunting .term[data-hunt] { white-space: nowrap; }
-.paper .hook { display: block; padding: 10px 14px; }
 
 /* ============================================================
    v3 additions
@@ -757,8 +743,53 @@ a.btn { text-decoration: none; display: inline-block; }
 .nest-live .nest-hud { top: 10px; font-size: 13px; }
 .nest-live .nest-time { font-size: 15px; }
 
-/* Part 2: the reader's own line under a hook */
-.hook-you { display: block; margin-top: 6px; font-style: italic; color: var(--text-dim, inherit); }
+/* Part 2: hooks as an inventory. Slots on the left (on top on phones), one description box. */
+.inv { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); margin: 18px 0 20px; border: 3px solid #2a1d3a; background: #2a1d3a; box-shadow: 0 6px 0 #0b0819; font-family: var(--font-ui); }
+.inv-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px; background: #231a3d; align-content: start; }
+.inv-slot { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; min-width: 0; min-height: 96px; padding: 10px 4px 9px; background: #f3ecdc; border: 3px solid #2a1d3a; box-shadow: inset 0 -4px 0 rgba(42, 29, 58, .12); color: var(--text); text-align: center; cursor: pointer; }
+.inv-slot.core { border-color: #c98a2a; }
+.inv-slot:hover { background: #fff; }
+.inv-slot[aria-selected="true"] { background: #fff; outline: 3px solid var(--underline); outline-offset: 2px; z-index: 1; }
+.inv-slot[aria-selected="true"]::after { content: ''; position: absolute; left: 50%; top: -14px; border: 6px solid transparent; border-top-color: var(--underline); transform: translateX(-50%); animation: inv-bob .8s steps(2) infinite; }
+@keyframes inv-bob { 50% { transform: translate(-50%, 3px); } }
+.inv-slot:focus-visible, .inv-nav button:focus-visible, .xpd-toggle:focus-visible { outline: 3px solid var(--underline); outline-offset: 2px; }
+.inv-slot.empty { cursor: default; background: rgba(243, 236, 220, .06); border: 3px dashed #4a3a66; box-shadow: none; }
+.inv-nm { max-width: 100%; font-size: 11.5px; font-weight: 600; line-height: 1.15; hyphens: auto; overflow-wrap: break-word; }
+.inv-desc { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-width: 0; padding: 20px 22px 16px; background: #fff; border-left: 3px solid #2a1d3a; }
+.inv-hd { display: flex; align-items: center; gap: 14px; }
+.inv-hd .px { flex: none; }
+.inv-kind { font-family: var(--font-pixel); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); }
+.paper .inv-desc h3 { margin: 2px 0 0; font-family: var(--font-heading); font-size: 22px; line-height: 1.15; color: var(--text); }
+.inv-txt { min-height: 0; overflow-y: auto; }
+.paper .inv-txt p { margin: 0; font-family: var(--font-ui); font-size: 15.5px; line-height: 1.6; color: var(--text-soft); }
+.inv-txt b { color: var(--text); }
+.inv-you { display: block; margin-bottom: 10px; padding: 8px 12px; background: #fff5c9; border-left: 4px solid var(--l-gold, #f2c14e); font-family: var(--font-read); font-style: italic; font-size: 19px; line-height: 1.4; color: var(--text); }
+.inv-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 2px dashed var(--rule); }
+.inv-nav span { font-family: var(--font-pixel); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); }
+.inv-nav button { padding: 8px 12px; background: #f3ecdc; border: 2px solid #2a1d3a; box-shadow: 0 3px 0 #2a1d3a; font-family: var(--font-pixel); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
+.inv-nav button:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a1d3a; }
+@media (max-width: 640px) {
+  .inv { grid-template-columns: 1fr; }
+  .inv-slots { grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 8px; }
+  .inv-slot { min-height: 0; aspect-ratio: 1; padding: 4px; }
+  .inv-slot .px { width: 75% !important; max-width: 36px; }
+  .inv-nm { display: none; }
+  .inv-desc { min-height: 300px; padding: 16px 16px 12px; border-left: 0; border-top: 3px solid #2a1d3a; }
+  .paper .inv-desc h3 { font-size: 19px; }
+  .inv-txt { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .inv-slot[aria-selected="true"]::after { animation: none; } }
+
+/* Part 2: XP breakdown, folded */
+.xpd { margin: 0 0 28px; border: 3px solid #2a1d3a; background: #f3ecdc; }
+.xpd-toggle { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; font-family: var(--font-ui); font-size: 15px; font-weight: 600; color: var(--text); text-align: left; }
+.xpd-toggle b { font-family: var(--font-num); font-weight: 400; font-size: 26px; line-height: .8; color: #c98a2a; }
+.xpd-chev { font-family: var(--font-pixel); font-size: 12px; color: var(--text-dim); transition: transform .15s; }
+.xpd-toggle[aria-expanded="true"] .xpd-chev { transform: rotate(90deg); }
+.xpd-body { display: grid; gap: 10px; padding: 0 14px 16px; }
+.xpd-body[hidden] { display: none; }
+.xpd-bar { display: flex; height: 16px; border: 2px solid #2a1d3a; background: repeating-linear-gradient(45deg, var(--rule) 0 4px, transparent 4px 8px); }
+.paper .xpd-body p { margin: 0; font-size: 18.5px; line-height: 1.5; }
 
 /* Intro: pick-your-look screen for a first-time reader */
 .modal-card.intro-card { width: min(520px, 100%); text-align: center; padding: 22px; background: linear-gradient(180deg, #1b1442, #2a1f5a); }

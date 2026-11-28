@@ -911,11 +911,16 @@ function startFlock(now) {
 }
 function flyOnce() {
   const box = $('#flock'); if (!box) return;
+  // One family at a time. Hidden tabs pause CSS animations but not timers, so
+  // without these checks families queued up in the background and flew out together.
+  if (document.hidden || box.querySelector('.flock-run')) return;
   const ltr = Math.random() < .6;
   const f = document.createElement('div');
   f.className = 'flock-run' + (ltr ? '' : ' rtl');
   f.style.top = (18 + Math.random() * 60) + 'vh';
-  f.style.animationDuration = (20 + Math.random() * 8) + 's';
+  const dur = 20 + Math.random() * 8;
+  f.style.animationDuration = dur + 's';
+  setTimeout(() => f.remove(), (dur + 3) * 1000);
   const bird = (name, x, y, d) => `<div class="flock-bird" style="left:${x}px;top:${y}px;animation-delay:${d}s">${art(name)}</div>`;
   f.innerHTML = bird('bird', 22, 0, 0) + bird('mate', 0, 14, .2) + bird('chick', 46, 18, .4);
   box.appendChild(f);

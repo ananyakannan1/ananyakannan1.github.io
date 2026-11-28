@@ -225,6 +225,11 @@ const ART = {
   books: ['..........', '.r........', '.r.b..g...', '.r.b.vg...', '.rkbkvgk..', '.r.b.vg.o.', '.r.b.vg.o.', '.r.b.vg.o.', 'kkkkkkkkkk', '..........'],
   cake: ['....o.....', '....y.....', '...kkk....', '..kpppk...', '.kpwpwpk..', '.kpppppk..', '.kPPPPPk..', '.kPwPwPk..', 'kkkkkkkkk.', '..........'],
   news: ['..........', 'kkkkkkkkk.', 'kwwwwwwwk.', 'kwrrrrrwk.', 'kwkkwmmwk.', 'kwkkwmmwk.', 'kwmmmmmwk.', 'kwmmmmmwk.', 'kkkkkkkkk.', '..........'],
+  // Part 2 inventory icons
+  progress: ['kkkkkkkkkk', 'kgg......k', 'kgg......k', 'kkkkkkkkkk'],
+  qmap: ['kkkkkkkkk', 'kcscccsck', 'kcrcccsck', 'kcsrrcsck', 'kccccrsck', 'kcscccrck', 'kcscccsck', 'kkkkkkkkk'],
+  floppy: ['kkkkkkkk.', 'kbmmmmbk.', 'kbmmmmbkk', 'kbbbbbbbk', 'kbwwwwwbk', 'kbwkkkwbk', 'kbwwwwwbk', 'kkkkkkkkk'],
+  greyDot: ['..kkk..', '.kmmmk.', 'kmmmmmk', 'kmmmmmk', 'kmmmmmk', '.kmmmk.', '..kkk..'],
   key: ['.kkk......', 'kooOk.....', 'ko.Okkkkkk', 'kyooooooOk', '.kkk.k.k.k']
 };
 

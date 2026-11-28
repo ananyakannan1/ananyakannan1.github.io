@@ -8,24 +8,24 @@
 
   // Hooks that work on every reader, same text for all.
   const CORE = [
-    ['Endowed progress', 'Your progress bar starts at 10% automatically, encouraging you to make more progress and finish.'],
-    ['XP + Levels', 'Earning points for your reading helps you finish the piece, and getting a title feels fun, even if it doesn’t mean anything.'],
-    ['Quest Map', 'Employs the Zeigarnik effect, where people recall unfinished tasks more than finished ones, increasing retention and drive to finish the essay.'],
-    ['Save Files', 'The essay saved your progress— sunk cost fallacy encourages people to come back to the essay if they haven’t finished it.'],
-    ['Easter Eggs', 'Showing how many easter eggs you collected vs. didn’t collect nudges you to go through the essay again to find them all.']
+    ['Endowed progress', 'Your progress bar starts at 10% automatically, encouraging you to make more progress and finish.', 'progress'],
+    ['XP + Levels', 'Earning points for your reading helps you finish the piece, and getting a title feels fun, even if it doesn’t mean anything.', 'star'],
+    ['Quest Map', 'Employs the Zeigarnik effect, where people recall unfinished tasks more than finished ones, increasing retention and drive to finish the essay.', 'qmap'],
+    ['Save Files', 'The essay saved your progress— sunk cost fallacy encourages people to come back to the essay if they haven’t finished it.', 'floppy'],
+    ['Easter Eggs', 'Showing how many easter eggs you collected vs. didn’t collect nudges you to go through the essay again to find them all.', 'chest']
   ];
   // Hooks that depend on what the reader did. `you` is the reader's own line (or '').
   function others() {
     const nBadges = Object.keys(S.badges).length, nest = S.games.nest;
     return [
-      { name: 'Notifications', hit: nBadges > 0, txt: `You clicked <b>${nBadges}</b> out of ${G.BADGE_TOTAL}. Most of them were not relevant to the text, but 2 of them were easter eggs; opening a secret room or unlocking cheat codes. This is an example of a variable-reward schedule— the unpredictability of what you get in a notification makes you more likely to click on every single one.`, you: '' },
-      { name: 'Mystery rewards', hit: nBadges > 0, txt: 'Each notification pays random amounts of XP, further enhancing the variable rewards.', you: '' },
-      { name: 'Supernormal stimuli game', hit: !!nest, txt: 'The game encourages you to play again and go back to your own egg, to unlock the little birds that fly along with you in the game.',
+      { name: 'Notifications', short: 'Notifi&shy;cations', ic: 'bell', hit: nBadges > 0, txt: `You clicked <b>${nBadges}</b> out of ${G.BADGE_TOTAL}. Most of them were not relevant to the text, but 2 of them were easter eggs; opening a secret room or unlocking cheat codes. This is an example of a variable-reward schedule— the unpredictability of what you get in a notification makes you more likely to click on every single one.`, you: '' },
+      { name: 'Mystery rewards', ic: 'coin', hit: nBadges > 0, txt: 'Each notification pays random amounts of XP, further enhancing the variable rewards.', you: '' },
+      { name: 'Supernormal stimuli game', short: 'Shiny eggs', ic: 'realEgg', hit: !!nest, txt: 'The game encourages you to play again and go back to your own egg, to unlock the little birds that fly along with you in the game.',
         you: nest ? (nest.lastHatched ? `You tapped <b>${nest.fake}</b> shiny eggs and went back to your own egg <b>${nest.real}</b> times, unlocking the little family!` : `You tapped <b>${nest.fake}</b> shiny eggs and went back to your own egg <b>${nest.real}</b> times. The egg went cold, and you didn’t make any bird friends :(`) : 'You skipped the nest completely, and didn’t make any bird friends :(' },
-      { name: 'Word Hunt', hit: S.hunt > 0, txt: 'Doing the word hunt makes you look for key words throughout the essay, increasing your retention. Entering Goodhart into the game nukes it, further illustrating the point made in the essay!',
+      { name: 'Word Hunt', ic: 'key', hit: S.hunt > 0, txt: 'Doing the word hunt makes you look for key words throughout the essay, increasing your retention. Entering Goodhart into the game nukes it, further illustrating the point made in the essay!',
         you: S.hunt ? `You found <b>${S.hunt}</b> of 5 hidden keys.` : 'You didn’t start the word hunt.' },
-      { name: 'Grey Dot', hit: !!S.eggs.dot, txt: 'A pixel in the first paragraph opens a secret room with a mini-game.', you: S.eggs.dot ? 'You found the secret room!' : '' },
-      { name: 'The Cheat Code', hit: !!S.eggs.konami, txt: 'There’s a little Konami code easter egg on the classroom which unlocks an Arcade mode, hidden in one of the notifications.', you: '' }
+      { name: 'Grey Dot', ic: 'greyDot', hit: !!S.eggs.dot, txt: 'A pixel in the first paragraph opens a secret room with a mini-game.', you: S.eggs.dot ? 'You found the secret room!' : '' },
+      { name: 'The Cheat Code', ic: 'pad', hit: !!S.eggs.konami, txt: 'There’s a little Konami code easter egg on the classroom which unlocks an Arcade mode, hidden in one of the notifications.', you: '' }
     ];
   }
   // "Fell for" = the five core hooks plus every other hook the reader engaged with.
@@ -42,21 +42,38 @@
     return read + play;
   }
 
+  // Inventory state survives re-renders (render runs on every progress change).
+  let sel = 0, xpOpen = false;
+  const icon = (name, scale) => art(name).replace('<svg ', `<svg style="width:${ART[name][0].length * scale}px" `);
+  const descHtml = (h, i, n) => `
+          <div class="inv-hd">${icon(h.ic, 5)}<div><div class="inv-kind">${h.core ? 'Core hook' : 'Other hook'}</div><h3>${h.name}</h3></div></div>
+          <div class="inv-txt">${h.you ? `<span class="inv-you">${h.you}</span>` : ''}<p>${h.txt}</p></div>
+          <div class="inv-nav"><button id="invPrev" aria-label="Previous hook">‹ Prev</button><span>${i + 1} of ${n}</span><button id="invNext" aria-label="Next hook">Next ›</button></div>`;
+
   function render() {
     const body = $('#revealBody'); if (!body) return;
     const os = others(), c = counts(os);
-    const card = (name, txt, you) => `<div class="hook" style="border-left:5px solid var(--l-gold)"><span class="hook-name">${name}</span>${txt}${you ? `<span class="hook-you">${you}</span>` : ''}</div>`;
+    const hooks = [...CORE.map(([name, txt, ic]) => ({ name, txt, ic, core: true })), ...os];
+    const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('#revealBody') ? document.activeElement.id : null;
+    if (sel >= hooks.length) sel = 0;
+    const h = hooks[sel], MAX = maxXp(), other = S.xp - S.xpRead;
+    const slot = (k, i) => `<button class="inv-slot${k.core ? ' core' : ''}" role="tab" id="invSlot${i}" data-i="${i}" aria-selected="${i === sel}" aria-controls="invDesc" aria-label="${k.name}" tabindex="${i === sel ? 0 : -1}">${icon(k.ic, 4)}<span class="inv-nm">${k.short || k.name}</span></button>`;
 
     body.innerHTML = `
       <h2 style="border-top:0;margin-top:10px">This essay used ${c.total} hooks on you!</h2>
       <p>Here’s a list, see if some, most or all of them worked on you!</p>
-      <div class="hooks">
-        <div class="hgroup">${CORE.map(([n, t]) => card(n, t)).join('')}</div>
-        <div class="hgroup"><h4 style="color:var(--l-gold)">Other hooks</h4>${os.map(o => card(o.name, o.txt, o.you)).join('')}</div>
+      <div class="inv">
+        <div class="inv-slots" role="tablist" aria-label="Hooks">${hooks.map(slot).join('')}<div class="inv-slot empty" aria-hidden="true"></div></div>
+        <div class="inv-desc" id="invDesc" role="tabpanel" aria-live="polite">${descHtml(h, sel, hooks.length)}</div>
       </div>
 
-      <h2>XP Breakdown: Where your earnings came from</h2>
-      <p>You earned <b style="color:var(--l-gold)">${S.xp} XP</b>. You could have gotten <b>${maxXp()}</b> total! <b style="color:var(--l-gold)">${S.xpRead} XP</b> came from reading the essay, while <b style="color:var(--l-red)">${S.xp - S.xpRead} XP</b> came from the games, notifications and secrets. Like most games do, this essay rewards you more for farming XP than actually understanding the essay.</p>
+      <div class="xpd">
+        <button class="xpd-toggle" id="xpdToggle" aria-expanded="${xpOpen}" aria-controls="xpdBody"><span>Where your <b>${S.xp}</b> XP came from</span><span class="xpd-chev" aria-hidden="true">›</span></button>
+        <div class="xpd-body" id="xpdBody"${xpOpen ? '' : ' hidden'}>
+          <div class="xpd-bar" role="img" aria-label="${S.xpRead} XP from reading, ${other} from games, notifications and secrets, of ${MAX} possible"><span style="width:${100 * S.xpRead / MAX}%;background:var(--l-gold)"></span><span style="width:${100 * other / MAX}%;background:var(--l-red)"></span></div>
+          <p>You earned <b style="color:var(--l-gold)">${S.xp} XP</b>. You could have gotten <b>${MAX}</b> total! <b style="color:var(--l-gold)">${S.xpRead} XP</b> came from reading the essay, while <b style="color:var(--l-red)">${other} XP</b> came from the games, notifications and secrets. Like most games do, this essay rewards you more for farming XP than actually understanding the essay.</p>
+        </div>
+      </div>
 
       <h2>Your card</h2>
       <div class="card-holo"><canvas id="endCard" width="1080" height="1920" role="img" aria-label="Your Gamified player card"></canvas></div>
@@ -71,7 +88,26 @@
       a.href = $('#endCard').toDataURL('image/png');
       a.click();
     };
-    const text = `woah i fell for ${c.fell} hooks`;
+    // Selecting a hook only swaps the description box; the card is left alone.
+    const wireNav = () => { $('#invPrev').onclick = () => go(sel - 1, 'invPrev'); $('#invNext').onclick = () => go(sel + 1, 'invNext'); };
+    const go = (i, f) => {
+      sel = (i + hooks.length) % hooks.length;
+      body.querySelectorAll('.inv-slot[data-i]').forEach(b => { const on = +b.dataset.i === sel; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+      $('#invDesc').innerHTML = descHtml(hooks[sel], sel, hooks.length); wireNav();
+      const el = document.getElementById(f === 'slot' ? 'invSlot' + sel : f); if (el) el.focus({ preventScroll: true });
+    };
+    body.querySelectorAll('.inv-slot[data-i]').forEach(b => {
+      b.onclick = () => go(+b.dataset.i, 'slot');
+      b.onkeydown = e => {
+        const cols = getComputedStyle(b.parentNode).gridTemplateColumns.split(' ').length;
+        const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+        if (d) { e.preventDefault(); const n = sel + d; if (n >= 0 && n < hooks.length) go(n, 'slot'); }
+      };
+    });
+    wireNav();
+    $('#xpdToggle').onclick = () => { xpOpen = !xpOpen; $('#xpdToggle').setAttribute('aria-expanded', xpOpen); $('#xpdBody').hidden = !xpOpen; };
+    if (focused && document.getElementById(focused)) document.getElementById(focused).focus({ preventScroll: true });
+    const text = 'try to beat me';
     $('#shareX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://ananya.ink/gamify');
     drawCard(c);
   }
@@ -198,32 +234,19 @@
       // fact tiles with icons
       const nB = Object.keys(S.badges).length;
       const facts = [['bell', 'Notifications', `${nB} of ${G.BADGE_TOTAL}`], ['key', 'Word hunt keys', `${S.hunt} of 5`], ['chick', 'Real egg', nest ? (nest.lastHatched || nest.hatched ? 'Hatched' : 'Went cold') : 'Not found'], ['chestOpen', 'Easter eggs', `${G.eggCount()} of ${G.EGGS.length}`]];
-      const FY = 1206, FH = 72, FG = 10;
+      const FY = 1206, FH = 84, FG = 14;
       facts.forEach(([ic, name, val], i) => {
         const Y = FY + i * (FH + FG);
         box(L, Y, CW, FH, '#1d1645'); box(L, Y, 9, FH, '#f2c14e');
-        box(L + 20, Y + 8, 56, 56, '#110b29');
+        box(L + 20, Y + 12, 60, 60, '#110b29');
         const sw = spriteW(ic), sh = ART[ic].length, s2 = Math.floor(44 / Math.max(sw, sh));
-        sprite(ic, L + 48 - sw * s2 / 2, Y + 36 - sh * s2 / 2, s2);
-        txt(name.toUpperCase(), L + 98, Y + 45, `22px ${PX}`, '#cfc3e8');
-        txt(val, R - 24, Y + 52, `46px ${NUM}`, '#f5ecfa', 'right');
+        sprite(ic, L + 50 - sw * s2 / 2, Y + 42 - sh * s2 / 2, s2);
+        txt(name.toUpperCase(), L + 98, Y + 51, `22px ${PX}`, '#cfc3e8');
+        txt(val, R - 24, Y + 58, `46px ${NUM}`, '#f5ecfa', 'right');
       });
 
-      // how hooked are you?
-      const HY = 1568;
-      txt('HOW HOOKED ARE YOU?', L, HY, `21px ${PX}`, '#cfc3e8');
-      txt(`${c.fell} of ${c.total} hooks fallen for`, R, HY + 2, `40px ${NUM}`, '#ff6ba3', 'right');
-      const MY = HY + 22, MH = 34;
-      const mg = x.createLinearGradient(L, 0, R, 0); mg.addColorStop(0, '#6fd3e8'); mg.addColorStop(.5, '#c78ff2'); mg.addColorStop(1, '#ff6ba3');
-      box(L - 5, MY - 5, CW + 10, MH + 10, '#3a2f7a'); box(L, MY, CW, MH, mg);
-      const mx = L + CW * c.fell / c.total;
-      box(mx - 15, MY - 18, 30, MH + 36, '#110b29'); box(mx - 10, MY - 13, 20, MH + 26, '#ffffff');
-      txt('HOOK-PROOF', L, MY + MH + 40, `18px ${PX}`, '#958ab8');
-      txt('TEMPTED', L + CW / 2, MY + MH + 40, `18px ${PX}`, '#958ab8', 'center');
-      txt('HOOKED', R, MY + MH + 40, `18px ${PX}`, '#958ab8', 'right');
-
       // the seven eggs along the bottom
-      const EY = 1694, EH = 146, eg = 10, ew = (CW - eg * 6) / 7;
+      const EY = 1640, EH = 150, eg = 10, ew = (CW - eg * 6) / 7;
       G.STAMPS.forEach(([id, , a], i) => {
         const X = L + i * (ew + eg), got = !!S.stamps[id];
         if (got) { const gg = x.createRadialGradient(X + ew / 2, EY + 60, 4, X + ew / 2, EY + 60, ew); gg.addColorStop(0, '#4a3590'); gg.addColorStop(1, '#241a52'); x.fillStyle = gg; x.fillRect(X, EY, ew, EH); }
