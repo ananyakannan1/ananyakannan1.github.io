@@ -67,6 +67,21 @@ const ART = {
     '..kkkkkk......',
     '...o..o.......'
   ],
+  // the mate, sad: eye shut, beak down, a tear
+  mateSad: [
+    '....kkkk......',
+    '...kbbbbk.....',
+    '..kbbbbbbk....',
+    '..kbbbbbbk....',
+    '..kbkkbbbkoo..',
+    '.kbbbwbbbbkoo.',
+    'kbbbBwbbbbk...',
+    'kbbBBBBbbbk...',
+    'kbbbBBBbbk....',
+    '.kbbbbbbk.....',
+    '..kkkkkk......',
+    '...o..o.......'
+  ],
   chick: [
     '..kkkk..',
     '.kyyyyk.',

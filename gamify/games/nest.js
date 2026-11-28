@@ -6,16 +6,20 @@
    Meanwhile your own egg sits in the nest, cooling. Tapping the nest warms
    it, silently, for no points, and it resets your combo. You can't have both.
    Every five fakes you chase, something in the bird's world quietly
-   disappears. Keep your egg warm for all thirty seconds and it hatches, and
+   disappears. The blue mate perks up whenever you go home; stay away too
+   long and it droops, and from 12 seconds left it gives up and flies off.
+   Hatch the egg and the whole family dances. Keep your egg warm for all thirty seconds and it hatches, and
    the bird family flies with you for the rest of the essay. */
 
 window.GAMES = window.GAMES || {};
 window.GAMES.nest = function (el, G) {
   const DUR = 30, WINDOW = 1.25, START_WARM = 60, DECAY = 7, WARM_RATE = 30, PER_LOSS = 5;
+  // the mate droops after SAD_AFTER seconds away from the nest, and leaves after LEAVE_AFTER once LEAVE_FROM seconds remain
+  const SAD_AFTER = 4, LEAVE_AFTER = 5.5, LEAVE_FROM = 12, MATE = { x: 97 / 160 * 100, y: 32 / 92 * 100 };
   // where the bird sits on the nest, as % of the stage (sprite is 14x12 on a 160x92 scene)
   const SIT = { x: 37.5, y: 63 }, BW = 14 / 160 * 100, BH = 12 / 92 * 100;
   const TIERS = [[0, 1, ''], [5, 2, 'x2'], [10, 3, 'x3'], [20, 5, 'FEVER x5']];
-  const LOSS = ['flowers', 'friends', 'sun', 'mate', 'leaves', 'grass', 'snow', 'night'];
+  const LOSS = ['flowers', 'friends', 'sun', 'leaves', 'grass', 'snow', 'night'];
   const LOST_NAME = { flowers: 'the flowers', friends: 'your friends', sun: 'the sun', mate: 'your mate', leaves: 'the leaves', grass: 'the grass', snow: 'autumn', night: 'the daylight' };
   let st = null, loop = null, gen = 0;
   const body = G.shell(el, 'Nest', 'high-score game', '#f2c14e', () => intro());
@@ -46,7 +50,7 @@ window.GAMES.nest = function (el, G) {
     const c = warm > 60 ? '#fff6dc' : warm > 35 ? '#ece6e6' : warm > 15 ? '#d4d6e4' : '#bcc4da';
     return rects(ART.realEgg, Object.assign({}, PAL, { c }));
   }
-  function scene(lost, extra = '') {
+  function scene(lost, extra = '', mate = true) {
     const has = k => LOSS.indexOf(k) >= lost;
     const W = 160, H = 92;
     const snow = !has('snow'), night = !has('night');
@@ -63,7 +67,7 @@ window.GAMES.nest = function (el, G) {
     if (has('leaves')) {
       [[102, 18, 40, 18], [108, 10, 28, 10], [98, 28, 48, 12]].forEach(([x, y, w, h]) => { s += R(x, y, w, h, '#3f7a5c') + R(x + 3, y + 2, w - 10, 3, '#8fd4a8'); });
     } else if (snow) s += R(110, 32, 24, 2, '#ffffff') + R(96, 43, 24, 1, '#ffffff');
-    if (has('mate')) s += `<g transform="translate(97,32)">${rects(ART.mate, PAL)}</g>`;
+    if (mate) s += `<g transform="translate(97,32)">${rects(ART.mate, PAL)}</g>`;
     if (has('flowers')) s += [[14, 72, '#ff6ba3'], [26, 70, '#f2c14e'], [142, 72, '#c78ff2'], [150, 70, '#ff6ba3']].map(([x, y, c]) => R(x, y + 2, 1, 4, '#3f7a5c') + R(x - 1, y, 3, 3, c) + R(x, y + 1, 1, 1, '#fff6dc')).join('');
     if (snow) { const rnd = (a => () => (a = a * 16807 % 2147483647) / 2147483647)(lost + 3); for (let i = 0; i < 40; i++) s += R(Math.floor(rnd() * W), Math.floor(rnd() * 76), 1, 1, '#ffffff'); }
     s += R(50, 70, 34, 7, '#8a5a3c') + R(48, 72, 38, 4, '#5c3a28');
@@ -91,11 +95,13 @@ window.GAMES.nest = function (el, G) {
     gen++;
     const g = gen;
     st = { t: 0, score: 0, combo: 0, best: 0, last: -9, hits: 0, taps: 0, warm: START_WARM, cold: false, coldAt: 0,
-      lost: 0, sitting: true, bx: SIT.x, eggs: [], nextSpawn: .4, id: 0, missed: 0, golds: 0 };
+      lost: 0, sitting: true, bx: SIT.x, eggs: [], nextSpawn: .4, id: 0, missed: 0, golds: 0,
+      lastHome: 0, mateSad: false, mateGone: false };
     body.innerHTML = `<div class="gm-stage nest-stage nest-live">
         <div class="nest-scene"></div>
         <div class="nest-layer"></div>
         <button class="nest-tap" aria-label="Warm your egg"></button>
+        <div class="nest-mate" style="left:${MATE.x}%;top:${MATE.y}%;width:${BW}%"><div class="nm-in">${sprite(ART.mate, PAL)}</div></div>
         <div class="nest-bird sitting" style="left:${SIT.x}%;top:${SIT.y}%;width:${BW}%"><div class="nb-flip">${sprite(ART.bird, PAL)}</div></div>
         <div class="nest-timer"><i></i></div>
         <div class="nest-hud"><span class="nest-time">30s</span><span>SCORE <b class="num nest-score-n">0</b></span></div>
@@ -129,6 +135,7 @@ window.GAMES.nest = function (el, G) {
       if (st.warm <= 0) { st.warm = 0; st.cold = true; st.coldAt = Math.ceil(st.t); drawScene(); }
       else if (Math.floor(st.warm / 20) !== st.warmBand) { st.warmBand = Math.floor(st.warm / 20); drawScene(); }
     }
+    mateMood();
     // spawn: faster over time, faster again in fever
     st.nextSpawn -= dt;
     const maxEggs = fever() ? 5 : 3 + Math.floor(st.t / 12);
@@ -199,7 +206,6 @@ window.GAMES.nest = function (el, G) {
     // every few fakes, the world quietly gets a little emptier
     const lost = Math.min(LOSS.length, Math.floor(st.hits / PER_LOSS));
     if (lost !== st.lost) {
-      if (st.lost <= LOSS.indexOf('mate') && lost > LOSS.indexOf('mate')) mateFliesAway();
       if (st.lost <= LOSS.indexOf('friends') && lost > LOSS.indexOf('friends')) G.blip([1319, 988], .05);
       st.lost = lost; drawScene();
     }
@@ -215,6 +221,30 @@ window.GAMES.nest = function (el, G) {
     moveBird(SIT.x, SIT.y, true);
     pop(44, 58, '♥', 'warm');
     G.blip([392], .05);
+    // the mate is glad you came home
+    const m = body.querySelector('.nest-mate');
+    if (m && !st.mateGone) {
+      st.lastHome = st.t; setMateSad(false);
+      m.classList.remove('happy'); void m.offsetWidth; m.classList.add('happy');
+      setTimeout(() => pop(MATE.x + BW / 2, MATE.y - 3, '♥', 'warm'), 120);
+      G.blip([587, 784], .04);
+    }
+  }
+  // the mate's mood follows how long you've been away from the nest
+  function mateMood() {
+    if (st.mateGone) return;
+    if (st.sitting) st.lastHome = st.t;
+    const away = st.t - st.lastHome;
+    setMateSad(away > SAD_AFTER);
+    if (st.t >= DUR - LEAVE_FROM && away > LEAVE_AFTER) mateFliesAway();
+  }
+  function setMateSad(sad) {
+    if (sad === st.mateSad) return;
+    st.mateSad = sad;
+    const m = body.querySelector('.nest-mate'); if (!m) return;
+    m.classList.toggle('sad', sad);
+    m.querySelector('.nm-in').innerHTML = sprite(sad ? ART.mateSad : ART.mate, PAL);
+    if (sad) { pop(MATE.x + BW / 2, MATE.y - 3, '…', 'bad'); G.blip([330, 262], .05); }
   }
   // tap a fake egg: the bird leaves the nest and catches it
   function flyTo(x, y) {
@@ -229,13 +259,15 @@ window.GAMES.nest = function (el, G) {
     b.classList.toggle('sitting', !!sit);
     b.classList.remove('catch'); void b.offsetWidth; if (!sit) b.classList.add('catch');
   }
-  // the blue bird doesn't vanish, it leaves
+  // the blue bird doesn't vanish, it leaves, sad
   function mateFliesAway() {
-    const stage = body.querySelector('.nest-stage'); if (!stage) return;
+    const stage = body.querySelector('.nest-stage'); if (!stage || st.mateGone) return;
+    st.mateGone = true;
+    const sitting = stage.querySelector('.nest-mate'); if (sitting) sitting.remove();
     const m = document.createElement('div');
     m.className = 'nest-mate-away';
-    m.style.left = (97 / 160 * 100) + '%'; m.style.top = (32 / 92 * 100) + '%'; m.style.width = BW + '%';
-    m.innerHTML = sprite(ART.mate, PAL);
+    m.style.left = MATE.x + '%'; m.style.top = MATE.y + '%'; m.style.width = BW + '%';
+    m.innerHTML = sprite(ART.mateSad, PAL);
     stage.appendChild(m);
     G.blip([880, 660, 440], .07);
     setTimeout(() => m.remove(), 2200);
@@ -252,7 +284,7 @@ window.GAMES.nest = function (el, G) {
 
   function drawScene() {
     const sc = body.querySelector('.nest-scene'); if (!sc || !st) return;
-    sc.innerHTML = scene(st.lost, nestExtra());
+    sc.innerHTML = scene(st.lost, nestExtra(), false);
   }
 
   function hud() {
@@ -287,12 +319,14 @@ window.GAMES.nest = function (el, G) {
     // then the camera pulls back to the nest
     setTimeout(() => {
       if (g !== gen) return;
+      // a win: everyone who stayed does a happy dance
+      const dance = (x, y, art, d) => `<g transform="translate(${x},${y})"><g class="nest-dance" style="animation-delay:${d}s">${rects(art, PAL)}</g></g>`;
       const extra = hatched
-        ? `<g transform="translate(60,58)">${rects(ART.bird, PAL)}</g><g transform="translate(84,66)"><g class="hatch">${rects(ART.chick, PAL)}</g></g>`
+        ? dance(60, 58, ART.bird, 0) + (st.mateGone ? '' : dance(97, 32, ART.mate, .15)) + dance(84, 66, ART.chick, .3)
         : `<g transform="translate(63,63)">${rects(ART.crackedEgg, PAL)}</g>`;
-      const lostThings = LOSS.slice(0, st.lost).map(k => LOST_NAME[k]);
+      const lostThings = LOSS.slice(0, st.lost).map(k => LOST_NAME[k]).concat(st.mateGone ? [LOST_NAME.mate] : []);
       const lostLine = lostThings.length ? `While you chased them you lost ${lostThings.join(', ')}.` : 'You kept everything.';
-      body.innerHTML = `<div class="gm-stage nest-stage nest-after">${scene(st.lost, extra)}</div>
+      body.innerHTML = `<div class="gm-stage nest-stage nest-after${hatched ? ' won' : ''}">${scene(st.lost, extra, !hatched && !st.mateGone)}</div>
         <div class="gm-out">${hatched
           ? `<p><b>Your egg hatched.</b> You tapped ${st.hits} shiny eggs for ${st.score} points, and you went back to the nest ${st.taps} times, for no points at all, breaking your combo every time. ${lostLine} The family will keep you company for the rest of the essay.</p>`
           : `<p><b>${st.score} points.</b> But look at the nest. Your own egg went cold ${st.coldAt} seconds in, and nothing told you. ${lostLine}</p>

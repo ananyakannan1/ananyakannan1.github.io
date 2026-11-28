@@ -734,6 +734,17 @@ a.btn { text-decoration: none; display: inline-block; }
 @keyframes catchit { 50% { transform: scale(1.25); } }
 .nest-bird.flip.catch .nb-flip { animation: catchflip .25s steps(3); }
 @keyframes catchflip { from, to { transform: scaleX(-1); } 50% { transform: scaleX(-1.25) scaleY(1.25); } }
+.nest-mate { position: absolute; z-index: 1; pointer-events: none; }
+.nest-mate .px { width: 100%; height: auto; }
+.nest-mate .nm-in { line-height: 0; animation: mateidle 1.2s steps(2) infinite; }
+@keyframes mateidle { 50% { transform: translateY(-4%); } }
+.nest-mate.happy .nm-in { animation: matehop .45s steps(3) 2; }
+@keyframes matehop { 0%, 100% { transform: none; } 50% { transform: translateY(-40%) rotate(-8deg); } }
+.nest-mate.sad .nm-in { animation: matesad 1.8s ease-in-out infinite; filter: saturate(.45) brightness(.85); }
+@keyframes matesad { 0%, 100% { transform: translateY(8%) rotate(5deg); } 50% { transform: translateY(12%) rotate(-1deg); } }
+.nest-dance { transform-box: fill-box; transform-origin: 50% 100%; animation: nestdance .5s steps(2) infinite; }
+@keyframes nestdance { 0%, 100% { transform: translateY(0) rotate(-10deg); } 50% { transform: translateY(-3px) rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .nest-mate .nm-in, .nest-dance { animation: none !important; } }
 .nest-mate-away { position: absolute; z-index: 1; pointer-events: none; animation: mateaway 2s cubic-bezier(.4, 0, .8, .6) forwards; }
 .nest-mate-away .px { width: 100%; height: auto; animation: hover .25s steps(2) infinite; }
 @keyframes mateaway { 0% { transform: none; } 20% { transform: translate(-40%, -60%); } 100% { transform: translate(500%, -700%); opacity: .2; } }

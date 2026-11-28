@@ -213,8 +213,7 @@ window.GAMES.spellbook = function (el, G) {
     G.confetti(innerWidth / 2, innerHeight / 2, 70);
     setTimeout(() => {
       G.modal(`<h3>Achievement: Exploiter</h3>
-        <p>You found the one word that one-shots the boss, and you used it. You beat the game. You also learned no vocabulary at all doing it.</p>
-        <p>That’s <b>Goodhart’s law</b>: when a measure becomes a target, it ceases to be a good measure. Kids in a real spell game would do exactly this. They’d memorize the five most powerful words instead of building a vocabulary.</p>
+        <p>In using the word that one-shots the boss, you beat the game, and defeated the purpose of the game itself. When a measure becomes a target, it ceases to be a good measure.</p>
         <div class="btn-row"><button class="btn" data-close>Guilty</button></div>`);
       win(true);
     }, 500);
