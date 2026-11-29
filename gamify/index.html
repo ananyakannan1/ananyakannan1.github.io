@@ -9,9 +9,9 @@
   <meta property="og:description" content="An essay about gamifying education, gamified. How many hooks will you catch?">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Jersey+10&family=Inter:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
-  <link rel="stylesheet" href="reading.css?v=15">
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Jersey+10&family=Doto:wght@700;900&family=Inter:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="reading.css?v=16">
 </head>
 <body>
 
@@ -42,19 +42,22 @@
   <div class="map-legend"><span><span class="ico-sign"></span>game</span><span><span class="ico-chest"></span>easter egg</span><span><span class="ico-stop"></span>section</span></div>
 </aside>
 
-<main id="essay" class="paper">
-
+<!-- Title screen: a cabinet panel above the paper, same style as the Part 2 end screen -->
+<header class="title-cab cab" id="titleCab">
   <h1>gamification is the future of education</h1>
   <p class="byline">by <a href="https://ananya.ink">Ananya Kannan</a></p>
 
   <div class="howto">
-    <div class="howto-h">HOW THIS WORKS</div>
+    <div class="sub-h howto-h">How this works</div>
     <div class="howto-grid">
-      <div><span class="ico-star"></span><b>XP</b>the more you read and interact with this essay, the more you earn! you’ll get a score at the end</div>
-      <div><span class="ico-egg"></span><b>Eggs</b>finding secrets and beating games helps you unlock cute eggs hidden in the essay</div>
-      <div><span class="ico-chest"></span><b>The reveal</b>At the end, see the different hacks this essay used to hook you. Which ones did you catch, which ones did you miss?</div>
+      <div><span class="ico-star"></span><b>XP</b><p>the more you read and interact with this essay, the more you earn! you’ll get a score at the end</p></div>
+      <div><span class="ico-egg"></span><b>Eggs</b><p>finding secrets and beating games helps you unlock cute eggs hidden in the essay</p></div>
+      <div><span class="ico-chest"></span><b>The reveal</b><p>At the end, see the different hacks this essay used to hook you. Which ones did you catch, which ones did you miss?</p></div>
     </div>
   </div>
+</header>
+
+<main id="essay" class="paper">
 
   <section class="ch" data-ch="0" data-label="Start">
     <p>I’ve been working as a teacher the last few months at an experimental online school. This was a huge pivot from my previous work and has changed me in ways I never would have thought. I will likely write at length about how teaching has altered my character. For now, though, I want to talk about a conviction that has solidified over the past few months: gamification is the future of education, soon to be indistinguishable from education altogether.<span class="greydot" role="button" aria-label="a small grey dot"><i></i></span></p>
@@ -178,8 +181,7 @@
   <div class="part-title">How this essay hacked you</div>
 </div>
 
-<section class="paper reveal-paper ch" data-ch="5" data-label="The reveal" id="reveal">
-  <figure class="illo illo-end" data-illo="end"></figure>
+<section class="end-screen ch" data-ch="5" data-label="The reveal" id="reveal">
   <div id="revealBody"></div>
 </section>
 
@@ -190,12 +192,12 @@
 <div id="dpad" hidden></div>
 <div id="konamiTrail" hidden></div>
 
-<script src="art.js?v=15"></script>
-<script src="core.js?v=15"></script>
-<script src="games/nest.js?v=15"></script>
-<script src="games/teacher.js?v=15"></script>
-<script src="games/hijack.js?v=15"></script>
-<script src="games/spellbook.js?v=15"></script>
-<script src="reveal.js?v=15"></script>
+<script src="art.js?v=16"></script>
+<script src="core.js?v=16"></script>
+<script src="games/nest.js?v=16"></script>
+<script src="games/teacher.js?v=16"></script>
+<script src="games/hijack.js?v=16"></script>
+<script src="games/spellbook.js?v=16"></script>
+<script src="reveal.js?v=16"></script>
 </body>
 </html>

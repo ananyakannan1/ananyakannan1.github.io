@@ -45,10 +45,11 @@
   // Inventory state survives re-renders (render runs on every progress change).
   let sel = 0, xpOpen = false;
   const icon = (name, scale) => art(name).replace('<svg ', `<svg style="width:${ART[name][0].length * scale}px" `);
+  const pad2 = n => String(n).padStart(2, '0');
   const descHtml = (h, i, n) => `
-          <div class="inv-hd">${icon(h.ic, 5)}<div><div class="inv-kind">${h.core ? 'Core hook' : 'Other hook'}</div><h3>${h.name}</h3></div></div>
-          <div class="inv-txt">${h.you ? `<span class="inv-you">${h.you}</span>` : ''}<p>${h.txt}</p></div>
-          <div class="inv-nav"><button id="invPrev" aria-label="Previous hook">‹ Prev</button><span>${i + 1} of ${n}</span><button id="invNext" aria-label="Next hook">Next ›</button></div>`;
+          <div class="inv-hd"><div class="inv-ic">${icon(h.ic, 4)}</div><div><div class="inv-kind">▶ Hook ${pad2(i + 1)} · ${h.core ? 'Core hook' : 'Other hook'}</div><h3>${h.name}</h3></div></div>
+          ${h.you ? `<div class="inv-you">${h.you}</div>` : ''}<p class="inv-txt">${h.txt}</p>
+          <div class="inv-nav"><button class="btn alt" id="invPrev" aria-label="Previous hook">‹ Prev</button><span>${i + 1} of ${n}</span><button class="btn alt" id="invNext" aria-label="Next hook">Next ›</button></div>`;
 
   function render() {
     const body = $('#revealBody'); if (!body) return;
@@ -59,27 +60,39 @@
     const h = hooks[sel], MAX = maxXp(), other = S.xp - S.xpRead;
     const slot = (k, i) => `<button class="inv-slot${k.core ? ' core' : ''}" role="tab" id="invSlot${i}" data-i="${i}" aria-selected="${i === sel}" aria-controls="invDesc" aria-label="${k.name}" tabindex="${i === sel ? 0 : -1}">${icon(k.ic, 4)}<span class="inv-nm">${k.short || k.name}</span></button>`;
 
+    const NB = 24, nr = Math.round(NB * S.xpRead / MAX), ng = Math.min(NB - nr, Math.round(NB * other / MAX));
     body.innerHTML = `
-      <h2 style="border-top:0;margin-top:10px">This essay used ${c.total} hooks on you!</h2>
-      <p>Here’s a list, see if some, most or all of them worked on you!</p>
-      <div class="inv">
-        <div class="inv-slots" role="tablist" aria-label="Hooks">${hooks.map(slot).join('')}<div class="inv-slot empty" aria-hidden="true"></div></div>
+      <div class="cab end-hero">
+        <div class="sub-h">This essay used</div>
+        <h2 class="end-big"><b>${c.total} hooks</b><span class="end-tag">on<br>you! ▶</span></h2>
+        <p class="end-lede">Here’s a list, see if some, most or all of them worked on you!</p>
+      </div>
+
+      <div class="cab inv">
+        <div class="sub-h">Your hooks</div>
+        <div class="inv-slots" role="tablist" aria-label="Hooks">${hooks.map(slot).join('')}</div>
+        <div class="inv-legend" aria-hidden="true"><span><i></i>Core hook</span><span><i class="o"></i>Other hook</span></div>
         <div class="inv-desc" id="invDesc" role="tabpanel" aria-live="polite">${descHtml(h, sel, hooks.length)}</div>
       </div>
 
-      <div class="xpd">
-        <button class="xpd-toggle" id="xpdToggle" aria-expanded="${xpOpen}" aria-controls="xpdBody"><span>Where your <b>${S.xp}</b> XP came from</span><span class="xpd-chev" aria-hidden="true">›</span></button>
+      <div class="cab xpd">
+        <div class="sub-h">Where your XP came from</div>
+        <div class="xpd-top"><span class="xpd-n">${S.xp}</span><span class="xpd-l">XP earned<br>of ${MAX} possible</span></div>
+        <div class="xpd-blocks" role="img" aria-label="${S.xpRead} XP from reading, ${other} from games, notifications and secrets, of ${MAX} possible">${Array.from({ length: NB }, (_, i) => `<i class="${i < nr ? 'r' : i < nr + ng ? 'g' : ''}"></i>`).join('')}</div>
+        <div class="xpd-key"><span><i class="r"></i>Reading<b>${S.xpRead}</b></span><span><i class="g"></i>Games + secrets<b>${other}</b></span><span><i></i>Left on the table<b>${Math.max(0, MAX - S.xp)}</b></span></div>
+        <button class="xpd-toggle" id="xpdToggle" aria-expanded="${xpOpen}" aria-controls="xpdBody"><span>What this means</span><span class="xpd-chev" aria-hidden="true">▶</span></button>
         <div class="xpd-body" id="xpdBody"${xpOpen ? '' : ' hidden'}>
-          <div class="xpd-bar" role="img" aria-label="${S.xpRead} XP from reading, ${other} from games, notifications and secrets, of ${MAX} possible"><span style="width:${100 * S.xpRead / MAX}%;background:var(--l-gold)"></span><span style="width:${100 * other / MAX}%;background:var(--l-red)"></span></div>
-          <p>You earned <b style="color:var(--l-gold)">${S.xp} XP</b>. You could have gotten <b>${MAX}</b> total! <b style="color:var(--l-gold)">${S.xpRead} XP</b> came from reading the essay, while <b style="color:var(--l-red)">${other} XP</b> came from the games, notifications and secrets. Like most games do, this essay rewards you more for farming XP than actually understanding the essay.</p>
+          <p>You earned <b>${S.xp} XP</b>. You could have gotten <b>${MAX}</b> total! <b>${S.xpRead} XP</b> came from reading the essay, while <b>${other} XP</b> came from the games, notifications and secrets. Like most games do, this essay rewards you more for farming XP than actually understanding the essay.</p>
         </div>
       </div>
 
-      <h2>Your card</h2>
-      <div class="card-holo"><canvas id="endCard" width="1080" height="1920" role="img" aria-label="Your Gamified player card"></canvas></div>
-      <div class="btn-row" style="justify-content:center">
-        <a class="btn pink" id="shareX" target="_blank" rel="noopener">Share on X</a>
-        <button class="btn alt" id="saveCard">Save image</button>
+      <div class="cab end-card">
+        <div class="sub-h">Your card</div>
+        <div class="card-holo"><canvas id="endCard" width="1080" height="1920" role="img" aria-label="Your Gamified player card"></canvas></div>
+        <div class="btn-row">
+          <a class="btn pink" id="shareX" target="_blank" rel="noopener">Share on X ▶</a>
+          <button class="btn alt" id="saveCard">Save image</button>
+        </div>
       </div>`;
 
     $('#saveCard').onclick = () => {
@@ -143,7 +156,7 @@
     const x = cv.getContext('2d'), W = 1080, H = 1920;
     const time = S.look.place === 'space' ? 'space' : S.look.time, [foil, inner] = FOIL[time] || FOIL.dusk;
     const holo = cv.parentElement; foil.forEach((col, i) => holo.style.setProperty('--h' + (i + 1), col));
-    const fonts = ['20px Silkscreen', 'bold 20px Silkscreen', '20px "Jersey 10"'].map(f => document.fonts ? document.fonts.load(f) : 0);
+    const fonts = ['20px Silkscreen', 'bold 20px Silkscreen', '20px "Jersey 10"', '900 20px Doto'].map(f => document.fonts ? document.fonts.load(f) : 0);
     Promise.all([loadImg(G.sceneUrl()), ...fonts]).then(([bg]) => paint(bg), () => paint(null));
 
     function paint(bg) {
@@ -154,7 +167,7 @@
       const txt = (t, X, Y, font, col, align = 'left') => { x.font = font; x.fillStyle = col; x.textAlign = align; x.fillText(t, X, Y); };
       const sprite = (name, X, Y, sc, sil) => (ART[name] || []).forEach((row, r) => [...row].forEach((ch, k) => { if (PAL[ch]) box(X + k * sc, Y + r * sc, sc, sc, sil || PAL[ch]); }));
       const spriteW = name => ART[name][0].length;
-      const PX = '"Silkscreen", monospace', NUM = '"Jersey 10", monospace';
+      const PX = '"Silkscreen", monospace', NUM = '"Jersey 10", monospace', TTL = '"Doto", "Silkscreen", monospace';
 
       // foil frame and inner panel
       const fg = x.createConicGradient ? x.createConicGradient(0, W / 2, H / 2) : null;
@@ -167,7 +180,7 @@
       let cur = 0; lvls.forEach(([min], i) => { if (S.xp >= min) cur = i; });
 
       // name
-      txt(title.toUpperCase(), L, 132, `bold 60px ${PX}`, '#ffe08a');
+      txt(title.toUpperCase(), L, 136, `900 76px ${TTL}`, '#ffe08a');
 
       // scene: background, rays, sparkles, the reader, and the bird family if hatched
       const SY = 168, SH = 440;

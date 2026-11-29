@@ -30,7 +30,7 @@ window.GAMES.spellbook = function (el, G) {
   let WORDS = null, TERMS = null;
   function readEssay() {
     WORDS = new Set(); TERMS = {};
-    document.querySelectorAll('#essay h1, #essay section.ch h2, #essay section.ch p, #essay section.ch li').forEach(n => {
+    document.querySelectorAll('#titleCab h1, #essay section.ch h2, #essay section.ch p, #essay section.ch li').forEach(n => {
       if (n.closest('.game')) return;
       n.textContent.toLowerCase().replace(/['’]/g, '').split(/[^a-z-]+/).forEach(tok => {
         if (!tok) return;
